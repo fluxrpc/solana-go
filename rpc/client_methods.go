@@ -469,8 +469,6 @@ func (c *Client) SimulateTransactionWithOpts(ctx context.Context, tx *solana.Tra
 	return c.SimulateRawTransactionWithOpts(ctx, raw, opts)
 }
 
-// SimulateRawTransactionWithOpts simulates an already-serialized transaction
-// of any version, such as a v1 TransactionV1.
 func (c *Client) SimulateRawTransactionWithOpts(ctx context.Context, raw []byte, opts *SimulateTransactionOpts) (*SimulateTransactionResponse, error) {
 	obj := M{"encoding": solana.EncodingBase64}
 	if opts != nil {
