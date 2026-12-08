@@ -466,6 +466,10 @@ func (c *Client) SimulateTransactionWithOpts(ctx context.Context, tx *solana.Tra
 	if err != nil {
 		return nil, err
 	}
+	return c.SimulateRawTransactionWithOpts(ctx, raw, opts)
+}
+
+func (c *Client) SimulateRawTransactionWithOpts(ctx context.Context, raw []byte, opts *SimulateTransactionOpts) (*SimulateTransactionResponse, error) {
 	obj := M{"encoding": solana.EncodingBase64}
 	if opts != nil {
 		if opts.SigVerify {
@@ -488,7 +492,7 @@ func (c *Client) SimulateTransactionWithOpts(ctx context.Context, tx *solana.Tra
 		}
 	}
 	var result SimulateTransactionResponse
-	err = c.call(ctx, "simulateTransaction", &result, solana.Base64(raw).String(), obj)
+	err := c.call(ctx, "simulateTransaction", &result, solana.Base64(raw).String(), obj)
 	return &result, err
 }
 
