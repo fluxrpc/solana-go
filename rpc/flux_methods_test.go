@@ -225,3 +225,29 @@ func TestSimulateTransactionIncludesInnerInstructionsOption(t *testing.T) {
 		t.Fatalf("opts = %v", opts)
 	}
 }
+
+func TestSimulateRawTransactionSendsTheBytesAsGiven(t *testing.T) {
+	client, ts := newTestClient(t)
+	ts.serveRaw(t, `{"context":{"slot":1},"value":{"err":null,"unitsConsumed":150}}`)
+	raw := []byte{129, 1, 2, 3}
+
+	res, err := client.SimulateRawTransactionWithOpts(context.Background(), raw, &SimulateTransactionOpts{SigVerify: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Value.UnitsConsumed == nil || *res.Value.UnitsConsumed != 150 {
+		t.Fatalf("units consumed = %v, want 150", res.Value.UnitsConsumed)
+	}
+	params := ts.params(t)
+	var encoded string
+	var opts map[string]any
+	if err := json.Unmarshal(params[0], &encoded); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(params[1], &opts); err != nil {
+		t.Fatal(err)
+	}
+	if encoded != solana.Base64(raw).String() || opts["encoding"] != "base64" || opts["sigVerify"] != true {
+		t.Fatalf("params = %s %v, want the raw bytes in base64 with sigVerify", encoded, opts)
+	}
+}
