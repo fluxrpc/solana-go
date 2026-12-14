@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"context"
+	"errors"
 
 	solana "github.com/fluxrpc/solana-go"
 )
@@ -450,6 +451,23 @@ func (c *Client) SendEncodedTransaction(ctx context.Context, encoded string) (so
 	var result solana.Signature
 	err := c.call(ctx, "sendTransaction", &result, encoded, opts.ToMap())
 	return result, err
+}
+
+// SendBundle submits one to five base64-encoded signed transactions in order
+// and returns the bundle ID assigned by the RPC endpoint.
+func (c *Client) SendBundle(ctx context.Context, transactions []string) (string, error) {
+	if len(transactions) == 0 || len(transactions) > 5 {
+		return "", errors.New("sendBundle: expected 1 to 5 transactions")
+	}
+	var id string
+	opts := map[string]solana.EncodingType{"encoding": solana.EncodingBase64}
+	if err := c.call(ctx, "sendBundle", &id, transactions, opts); err != nil {
+		return "", err
+	}
+	if id == "" {
+		return "", errors.New("sendBundle: empty bundle ID")
+	}
+	return id, nil
 }
 
 // SimulateTransaction simulates sending the transaction via
