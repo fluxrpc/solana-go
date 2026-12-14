@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"context"
+	"encoding"
 	"errors"
 
 	solana "github.com/fluxrpc/solana-go"
@@ -420,16 +421,16 @@ func (c *Client) GetSignatureStatuses(ctx context.Context, searchTransactionHist
 
 // --- Sending ---
 
-// SendTransaction submits a signed transaction (base64-encoded wire form)
-// and returns its signature. Preflight checks are performed.
-func (c *Client) SendTransaction(ctx context.Context, tx *solana.Transaction) (solana.Signature, error) {
+// SendTransaction submits a signed legacy, v0 or v1 transaction as base64.
+// It returns the signature after preflight checks.
+func (c *Client) SendTransaction(ctx context.Context, tx encoding.BinaryMarshaler) (solana.Signature, error) {
 	return c.SendTransactionWithOpts(ctx, tx, TransactionOpts{})
 }
 
 // SendTransactionWithOpts serializes the transaction and submits it via
 // sendTransaction with the given options; it is SendTransaction with
 // explicit options.
-func (c *Client) SendTransactionWithOpts(ctx context.Context, tx *solana.Transaction, opts TransactionOpts) (solana.Signature, error) {
+func (c *Client) SendTransactionWithOpts(ctx context.Context, tx encoding.BinaryMarshaler, opts TransactionOpts) (solana.Signature, error) {
 	raw, err := tx.MarshalBinary()
 	if err != nil {
 		return solana.Signature{}, err
