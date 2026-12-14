@@ -201,8 +201,8 @@ func TestClientSendTransaction(t *testing.T) {
 	}
 }
 
-func TestClientSendTransactionV1WithOpts(t *testing.T) {
-	client, ts := newTestClient(t)
+func testSignedTransactionV1(t *testing.T) *solana.TransactionV1 {
+	t.Helper()
 	wallet := solana.NewWallet()
 	ix := system.NewTransferInstruction(1, wallet.PublicKey(), solana.PublicKey{2})
 	config := solana.TransactionConfig{ComputeUnitLimit: new(uint32(300)), LoadedAccountsDataSizeLimit: new(uint32(64 << 20))}
@@ -213,6 +213,31 @@ func TestClientSendTransactionV1WithOpts(t *testing.T) {
 	if _, err := tx.Sign(wallet.PrivateKeyFor); err != nil {
 		t.Fatal(err)
 	}
+	return tx
+}
+
+func TestClientSimulateTransactionV1(t *testing.T) {
+	client, ts := newTestClient(t)
+	if _, err := client.SimulateTransaction(context.Background(), &solana.TransactionV1{}); err == nil || ts.lastReq.Method != "" {
+		t.Fatal("malformed v1 transaction should fail before HTTP")
+	}
+	tx := testSignedTransactionV1(t)
+	ts.serveRaw(t, `{"value":{"err":null}}`)
+	if _, err := client.SimulateTransaction(context.Background(), tx); err != nil {
+		t.Fatal(err)
+	}
+	params := ts.params(t)
+	if ts.lastReq.Method != "simulateTransaction" || len(params) != 2 {
+		t.Fatalf("unexpected simulation request: %s %s", ts.lastReq.Method, ts.lastReq.Params)
+	}
+	if string(params[0]) != `"`+tx.ToBase64()+`"` || string(params[1]) != `{"encoding":"base64"}` {
+		t.Fatalf("unexpected simulation params: %s", ts.lastReq.Params)
+	}
+}
+
+func TestClientSendTransactionV1WithOpts(t *testing.T) {
+	client, ts := newTestClient(t)
+	tx := testSignedTransactionV1(t)
 	ts.result = tx.Signatures[0].String()
 	wire := tx.ToBase64()
 	got, err := client.SendTransactionWithOpts(context.Background(), tx, TransactionOpts{SkipPreflight: true})
