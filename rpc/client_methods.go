@@ -473,14 +473,14 @@ func (c *Client) SendBundle(ctx context.Context, transactions []string) (string,
 
 // SimulateTransaction simulates sending the transaction via
 // simulateTransaction, with the node's default options.
-func (c *Client) SimulateTransaction(ctx context.Context, tx *solana.Transaction) (*SimulateTransactionResponse, error) {
+func (c *Client) SimulateTransaction(ctx context.Context, tx encoding.BinaryMarshaler) (*SimulateTransactionResponse, error) {
 	return c.SimulateTransactionWithOpts(ctx, tx, nil)
 }
 
 // SimulateTransactionWithOpts is SimulateTransaction with explicit options.
 // The transaction is sent base64-encoded; unset options are omitted from the
 // request so the node defaults apply.
-func (c *Client) SimulateTransactionWithOpts(ctx context.Context, tx *solana.Transaction, opts *SimulateTransactionOpts) (*SimulateTransactionResponse, error) {
+func (c *Client) SimulateTransactionWithOpts(ctx context.Context, tx encoding.BinaryMarshaler, opts *SimulateTransactionOpts) (*SimulateTransactionResponse, error) {
 	raw, err := tx.MarshalBinary()
 	if err != nil {
 		return nil, err
