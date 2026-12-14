@@ -129,8 +129,8 @@ Every RPC method is available; single-item lookups return `rpc.ErrNotFound` on a
 
 FluxRPC extensions are first-class rather than hidden behind raw calls:
 `GetPriorityFeeEstimate`, `GetTransactionsForAddress` (including a jsonParsed
-variant), `GetTokenAccounts`, `GetTokenAccountsCount`, and
-`GetUpcomingLeaders`. The program-account client also supports FluxRPC cursor
+variant), `GetTokenAccounts`, `GetTokenAccountsCount`, `GetUpcomingLeaders`,
+and `SendBundle`. The program-account client also supports FluxRPC cursor
 pagination, changed-slot ranges, sorted results, and async delivery while
 retaining every standard Solana option.
 
