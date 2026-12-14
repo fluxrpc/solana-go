@@ -2,7 +2,6 @@ package rpc
 
 import (
 	"errors"
-	"net/http"
 	"testing"
 )
 
@@ -35,7 +34,6 @@ func TestClientSendBundleErrors(t *testing.T) {
 		t.Fatalf("null result returned %q, %v", id, err)
 	}
 
-	ts.status = http.StatusBadRequest
 	ts.rpcErr = &RPCError{Code: -32602, Message: "invalid bundle"}
 	id, err := client.SendBundle(t.Context(), txs)
 	var rpcErr *RPCError

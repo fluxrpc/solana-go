@@ -103,12 +103,6 @@ func (c *Client) do(ctx context.Context, method string, params []any, handle fun
 		return fmt.Errorf("%s: reading response: %w", method, err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		var envelope struct {
-			Error *RPCError `json:"error"`
-		}
-		if err := sonic.Unmarshal(buf.Bytes(), &envelope); err == nil && envelope.Error != nil {
-			return fmt.Errorf("%s: http %d: %w", method, resp.StatusCode, envelope.Error)
-		}
 		return fmt.Errorf("%s: http %d: %.200s", method, resp.StatusCode, buf.Bytes())
 	}
 	if err := handle(buf.Bytes()); err != nil {
