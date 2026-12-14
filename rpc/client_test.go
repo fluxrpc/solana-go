@@ -11,6 +11,7 @@ import (
 	"time"
 
 	solana "github.com/fluxrpc/solana-go"
+	"github.com/fluxrpc/solana-go/programs/system"
 )
 
 // testServer records incoming JSON-RPC requests and serves canned results.
@@ -197,6 +198,40 @@ func TestClientSendTransaction(t *testing.T) {
 	}
 	if opts["encoding"] != "base64" || opts["skipPreflight"] != false {
 		t.Fatalf("opts = %v", opts)
+	}
+}
+
+func TestClientSendTransactionV1WithOpts(t *testing.T) {
+	client, ts := newTestClient(t)
+	wallet := solana.NewWallet()
+	ix := system.NewTransferInstruction(1, wallet.PublicKey(), solana.PublicKey{2})
+	config := solana.TransactionConfig{ComputeUnitLimit: new(uint32(300)), LoadedAccountsDataSizeLimit: new(uint32(64 << 20))}
+	tx, err := solana.NewTransactionV1([]solana.Instruction{ix}, solana.Hash{1}, config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Sign(wallet.PrivateKeyFor); err != nil {
+		t.Fatal(err)
+	}
+	ts.result = tx.Signatures[0].String()
+	wire := tx.ToBase64()
+	got, err := client.SendTransactionWithOpts(context.Background(), tx, TransactionOpts{SkipPreflight: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != tx.Signatures[0] || ts.lastReq.Method != "sendTransaction" {
+		t.Fatalf("method = %s, signature = %s", ts.lastReq.Method, got)
+	}
+	params := ts.params(t)
+	if len(params) != 2 || string(params[0]) != `"`+wire+`"` {
+		t.Fatal("expected signed v1 wire bytes in base64")
+	}
+	var opts TransactionOpts
+	if err := json.Unmarshal(params[1], &opts); err != nil {
+		t.Fatal(err)
+	}
+	if opts.Encoding != solana.EncodingBase64 || !opts.SkipPreflight {
+		t.Fatalf("opts = %+v", opts)
 	}
 }
 
