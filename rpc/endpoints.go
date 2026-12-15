@@ -14,6 +14,12 @@ type Cluster struct {
 
 // The well-known public clusters.
 var (
+	Mainnet = Cluster{
+		Name: "mainnet",
+		RPC:  MainnetRPC,
+		WS:   MainnetWS,
+	}
+	// Deprecated: Solana renamed mainnet-beta to mainnet; use Mainnet.
 	MainnetBeta = Cluster{
 		Name: "mainnet-beta",
 		RPC:  MainnetBetaRPC,
@@ -38,6 +44,8 @@ var (
 
 // Public cluster HTTP RPC endpoints.
 const (
+	MainnetRPC = "https://api.mainnet.solana.com"
+	// Deprecated: use MainnetRPC.
 	MainnetBetaRPC = "https://api.mainnet-beta.solana.com"
 	TestnetRPC     = "https://api.testnet.solana.com"
 	DevnetRPC      = "https://api.devnet.solana.com"
@@ -46,6 +54,8 @@ const (
 
 // Public cluster WebSocket pubsub endpoints.
 const (
+	MainnetWS = "wss://api.mainnet.solana.com"
+	// Deprecated: use MainnetWS.
 	MainnetBetaWS = "wss://api.mainnet-beta.solana.com"
 	TestnetWS     = "wss://api.testnet.solana.com"
 	DevnetWS      = "wss://api.devnet.solana.com"

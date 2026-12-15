@@ -53,7 +53,7 @@ ata, bump, err := wallet.FindAssociatedTokenAddress(usdcMint)
 ### Build, sign and send a transaction
 
 ```go
-client := rpc.New("https://api.mainnet-beta.solana.com")
+client := rpc.New(rpc.MainnetRPC)
 recent, err := client.GetLatestBlockhash(ctx, rpc.CommitmentFinalized)
 
 // System-program transfer: u32 instruction index 2, u64 lamports, little-endian.
