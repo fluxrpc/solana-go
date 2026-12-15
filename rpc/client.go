@@ -3,6 +3,7 @@ package rpc
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -46,6 +47,10 @@ func New(url string) *Client {
 			MaxIdleConnsPerHost: 128,
 			IdleConnTimeout:     90 * time.Second,
 			ForceAttemptHTTP2:   true,
+			// The public mainnet RPC answers Go 1.26's default ClientHello with 403; these are the pre-1.26 groups.
+			TLSClientConfig: &tls.Config{CurvePreferences: []tls.CurveID{
+				tls.X25519MLKEM768, tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521,
+			}},
 		},
 	})
 }
