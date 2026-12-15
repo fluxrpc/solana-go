@@ -3,6 +3,7 @@ package ws
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -84,7 +85,13 @@ func Connect(ctx context.Context, url string) (*Client, error) {
 
 // ConnectWithOptions dials a WebSocket endpoint with explicit options.
 func ConnectWithOptions(ctx context.Context, url string, opts *Options) (*Client, error) {
-	dialer := ws.Dialer{Timeout: 30 * time.Second}
+	dialer := ws.Dialer{
+		Timeout: 30 * time.Second,
+		// The public mainnet RPC answers Go 1.26's default ClientHello with 403; these are the pre-1.26 groups, as in rpc.New.
+		TLSConfig: &tls.Config{CurvePreferences: []tls.CurveID{
+			tls.X25519MLKEM768, tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521,
+		}},
+	}
 	buffer := DefaultSubscriptionBuffer
 	if opts != nil {
 		if opts.HTTPHeader != nil {
