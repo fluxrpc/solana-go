@@ -3,11 +3,14 @@ package rpc
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"reflect"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -38,15 +41,25 @@ type Client struct {
 
 // New creates a client for the given endpoint with a transport tuned for
 // high request concurrency against a single host.
-func New(url string) *Client {
-	return NewWithClient(url, &http.Client{
-		Timeout: 120 * time.Second,
-		Transport: &http.Transport{
-			MaxIdleConns:        128,
-			MaxIdleConnsPerHost: 128,
-			IdleConnTimeout:     90 * time.Second,
-			ForceAttemptHTTP2:   true,
-		},
+func New(endpoint string) *Client {
+	transport := &http.Transport{
+		MaxIdleConns:        128,
+		MaxIdleConnsPerHost: 128,
+		IdleConnTimeout:     90 * time.Second,
+		ForceAttemptHTTP2:   true,
+	}
+
+	// Avoid the public RPC edge rejection with Go's default ClientHello.
+	if u, err := url.Parse(endpoint); err == nil && u.Scheme == "https" && (u.Port() == "" || u.Port() == "443") {
+		switch strings.ToLower(strings.TrimSuffix(u.Hostname(), ".")) {
+		case "api.mainnet-beta.solana.com", "api.mainnet.solana.com":
+			transport.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS13}
+		}
+	}
+
+	return NewWithClient(endpoint, &http.Client{
+		Timeout:   120 * time.Second,
+		Transport: transport,
 	})
 }
 
